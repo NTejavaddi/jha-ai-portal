@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JHA | Chemical Reactor ML Optimizer</title>
+    <link
+      rel="stylesheet"
+      href="https://jsdelivr.net"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="https://jsdelivr.net"></script>
+    <script>
+      stlite.mount(
+        {
+          requirements: ["numpy", "pandas", "scikit-learn", "matplotlib"],
+          entrypoint: "app.py",
+          files: {
+            "app.py": `
+import streamlit as st
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import r2_score
+
+st.set_page_config(page_title="JHA Reactor ML Optimizer", layout="wide")
+st.title("JHA — Chemical Reactor Yield & Carbon AI Optimizer")
+st.caption("Architecture: Distributed Client-Side Compute | Model: Random Forest Regressor")
+
+@st.cache_data
+def generate_data():
+    np.random.seed(101)
+    n = 1000
+    temp = np.random.uniform(320, 480, n)
+    press = np.random.uniform(15, 45, n)
+    feed = np.random.uniform(80, 200, n)
+    cat_age = np.random.uniform(1, 24, n)
+    yield_pct = np.clip(
+        88.0 - 0.0045 * (temp - 415)**2 + 0.35 * (press - 25) - 0.012 * (press - 34)**2 - 0.045 * (feed - 120) - 0.42 * cat_age + np.random.normal(0, 1.1, n),
+        40.0, 96.5
+    )
+    return pd.DataFrame({"Temp_C": temp, "Pressure_bar": press, "Feed_Rate": feed, "Catalyst_Age": cat_age, "Yield_Pct": yield_pct})
+
+df = generate_data()
+X = df[["Temp_C", "Pressure_bar", "Feed_Rate", "Catalyst_Age"]]
+y = df["Yield_Pct"]
+model = RandomForestRegressor(n_estimators=100, random_state=42).fit(X, y)
+
+st.sidebar.header("Reactor Process Parameters")
+in_temp = st.sidebar.slider("Temperature (°C)", 320.0, 480.0, 415.0)
+in_press = st.sidebar.slider("Pressure (bar)", 15.0, 45.0, 34.0)
+in_feed = st.sidebar.slider("Feed Flow (kmol/hr)", 80.0, 200.0, 125.0)
+in_cat = st.sidebar.slider("Catalyst Age (Months)", 1.0, 24.0, 6.0)
+carbon_price = st.sidebar.number_input("Carbon Price ($/Ton CO2)", 10.0, 200.0, 65.0)
+
+input_df = pd.DataFrame([{"Temp_C": in_temp, "Pressure_bar": in_press, "Feed_Rate": in_feed, "Catalyst_Age": in_cat}])
+pred_yield = model.predict(input_df)[0]
+est_co2 = (0.018 * in_temp + 0.12 * in_press + 0.025 * in_feed) * 0.42
+est_cost = est_co2 * carbon_price
+
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Predicted Yield", f"{pred_yield:.2f}%")
+c2.metric("Model R² Score", f"{r2_score(y, model.predict(X)):.3f}")
+c3.metric("Est. CO₂ / Batch", f"{est_co2:.2f} Tons")
+c4.metric("Carbon Cost / Batch", f"${est_cost:.2f}")
+
+fig, ax = plt.subplots(figsize=(10, 4))
+t_grid = np.linspace(320, 480, 80)
+grid_df = pd.DataFrame({"Temp_C": t_grid, "Pressure_bar": in_press, "Feed_Rate": in_feed, "Catalyst_Age": in_cat})
+ax.plot(t_grid, model.predict(grid_df), color="#2ca02c", linewidth=2.5, label="ML Kinetic Response Curve")
+ax.scatter([in_temp], [pred_yield], color="red", s=120, zorder=5, label=f"Current Operating Point ({in_temp}°C)")
+ax.set_xlabel("Reactor Temperature (°C)")
+ax.set_ylabel("Conversion Yield (%)")
+ax.set_title("Live Thermal Sensitivity Analysis (Matplotlib)")
+ax.grid(True, linestyle="--", alpha=0.5)
+ax.legend()
+st.pyplot(fig)
+            `
+          }
+        },
+        document.getElementById("root")
+      );
+    </script>
+  </body>
+</html>
