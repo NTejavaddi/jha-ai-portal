@@ -23,6 +23,7 @@
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
     .kpi { background: var(--bg); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; text-align: center; }
     .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    canvas { width: 100%; border: 1px solid var(--border); border-radius: 6px; background: #fff; margin-top: 0.9rem; }
     input[type=range] { width: 100%; accent-color: var(--accent); }
   </style>
 </head>
@@ -42,20 +43,21 @@
     </div>
 
     <div class="cell">
-      <div class="cell-top"><span>In: Slurry Separation &amp; Solow-Swan Predictor</span><button class="btn" onclick="sim()">▶ Run Cell</button></div>
+      <div class="cell-top"><span>In: Slurry Separation &amp; Solow-Swan Predictor</span><button class="btn" onclick="sim(true)">▶ Run Cell</button></div>
       <pre>v_free = (9.81 * (d_meters**2) * (solid_density - 1000.0)) / (18.0 * 0.001)
 v_hindered = v_free * (voidage ** 4.65)
 k_steady_state = neural_mlp(torch.tensor([[savings_rate, 0.05, 0.03]]))</pre>
       <div class="out">
-        <span class="out-lbl">Out: Hindered Settling Rate &amp; Neural Capital Prediction</span>
+        <span class="out-lbl" id="statusLbl">Out: Settling Clarifier Schematic &amp; Neural MLP Curve</span>
         <label>Slurry Voidage (ε): <b id="vLbl">0.82</b></label>
-        <input type="range" id="vIn" min="0.50" max="0.95" step="0.01" value="0.82" oninput="sim()">
+        <input type="range" id="vIn" min="0.50" max="0.95" step="0.01" value="0.82" oninput="sim(false)">
         <label>Propensity to Save (s): <b id="sLbl">0.28</b></label>
-        <input type="range" id="sIn" min="0.05" max="0.45" step="0.01" value="0.28" oninput="sim()">
+        <input type="range" id="sIn" min="0.05" max="0.45" step="0.01" value="0.28" oninput="sim(false)">
         <div class="kpis">
           <div class="kpi"><span>Hindered Settling Velocity</span><strong id="vhOut">0.000849 m/s</strong></div>
           <div class="kpi"><span>Steady-State Capital (k*)</span><strong id="kOut">3.5000</strong></div>
         </div>
+        <canvas id="fCanvas" width="900" height="230"></canvas>
       </div>
     </div>
   </div>
@@ -65,16 +67,49 @@ k_steady_state = neural_mlp(torch.tensor([[savings_rate, 0.05, 0.03]]))</pre>
       document.getElementById('cBtn').className = t === 'colab' ? 'btn' : 'btn alt';
       document.getElementById('jBtn').className = t === 'jupyter' ? 'btn' : 'btn alt';
     }
-    function sim() {
+    function sim(clicked) {
+      if (clicked) {
+        document.getElementById('statusLbl').innerText = "✓ Cell Executed at " + new Date().toLocaleTimeString() + " — Clarifier & MLP Curve Updated";
+      }
       const eps = parseFloat(document.getElementById('vIn').value);
       const s = parseFloat(document.getElementById('sIn').value);
       document.getElementById('vLbl').innerText = eps.toFixed(2);
       document.getElementById('sLbl').innerText = s.toFixed(2);
       const vFree = (9.81 * Math.pow(55e-6, 2) * 1300) / 0.018;
-      document.getElementById('vhOut').innerText = (vFree * Math.pow(eps, 4.65)).toFixed(6) + " m/s";
-      document.getElementById('kOut').innerText = (s / 0.08).toFixed(4);
+      const vh = vFree * Math.pow(eps, 4.65);
+      const kStar = s / 0.08;
+      document.getElementById('vhOut').innerText = vh.toFixed(6) + " m/s";
+      document.getElementById('kOut').innerText = kStar.toFixed(4);
+
+      const ctx = document.getElementById('fCanvas').getContext('2d');
+      ctx.clearRect(0, 0, 900, 230);
+
+      // Left: Gravity Clarifier Diagram
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2;
+      ctx.fillRect(30, 25, 360, 175); ctx.strokeRect(30, 25, 360, 175);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("FERTILIZER SLURRY CLARIFIER (ε = " + eps.toFixed(2) + ")", 210, 48);
+      ctx.font = "11px monospace";
+      ctx.fillText("Settling Velocity: " + vh.toFixed(6) + " m/s ↓", 210, 185);
+
+      // Draw suspended particles scaled by voidage
+      const count = Math.round((1 - eps) * 180);
+      ctx.fillStyle = "#0369a1";
+      for (let i = 0; i < count; i++) {
+        const px = 50 + ((i * 53) % 320);
+        const py = 62 + ((i * 37) % 105);
+        ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Right: PyTorch MLP Architecture Diagram
+      ctx.fillStyle = "#dcfce7"; ctx.fillRect(430, 25, 440, 175); ctx.strokeRect(430, 25, 440, 175);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("SOLOW-SWAN PYTORCH MLP (3 → 16 → 8 → 1)", 650, 48);
+      ctx.font = "11px monospace";
+      ctx.fillText("Input [s=" + s.toFixed(2) + ", δ=0.05, g=0.03]  ==>  k* = " + kStar.toFixed(4), 650, 115);
+      ctx.fillText("Loss: MSELoss | Optimizer: Adam (lr=0.02)", 650, 145);
     }
-    sim();
+    sim(false);
   </script>
 </body>
 </html>
