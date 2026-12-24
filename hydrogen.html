@@ -3,87 +3,250 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project 01: Green Hydrogen Sizer | JHA AI Portal</title>
+  <title>Project 01: Green Hydrogen Process &amp; Cost Simulation | JHA AI Portal</title>
   <style>
-    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f9ff; color: #0f172a; line-height: 1.6; }
-    .topbar { background: #0284c7; color: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-    .topbar a { color: #fff; text-decoration: none; font-weight: 600; }
-    .colab-btn { background: #f9ab00; color: #000 !important; padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.9rem; }
-    .notebook { max-width: 960px; margin: 2rem auto; padding: 0 1.25rem; }
-    .cell { background: #fff; border: 1px solid #bae6fd; border-left: 5px solid #0284c7; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(2,132,199,0.06); }
-    .cell h2 { margin-top: 0; color: #0369a1; }
-    .formula { background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.75rem 1rem; border-radius: 6px; font-family: monospace; font-size: 0.95rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .metric { background: #e0f2fe; padding: 1rem; border-radius: 8px; text-align: center; }
-    .metric span { display: block; font-size: 0.8rem; color: #0369a1; font-weight: 700; }
-    .metric strong { font-size: 1.35rem; color: #0c4a6e; }
-    label { font-weight: 600; display: block; margin-top: 0.75rem; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #eef6ff; color: #0f172a; line-height: 1.6; }
+
+    /* Colab Top Navigation Bar */
+    .colab-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .co-badge { background: #f9ab00; color: #fff; font-weight: 800; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.9rem; }
+    .nb-name { font-weight: 700; color: #0c4a6e; font-size: 1.05rem; }
+    .nav-btns { display: flex; gap: 0.65rem; }
+    .btn-portal { text-decoration: none; color: #0284c7; background: #f0f9ff; border: 1px solid #bae6fd; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.88rem; }
+    .btn-colab { text-decoration: none; color: #fff; background: #0284c7; padding: 0.45rem 0.95rem; border-radius: 6px; font-weight: 600; font-size: 0.88rem; }
+
+    /* Main Notebook Layout */
+    .container { max-width: 1020px; margin: 1.75rem auto; padding: 0 1.25rem 3.5rem; }
+
+    /* Markdown Cell Styling */
+    .md-cell {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-left: 5px solid #0284c7;
+      border-radius: 8px;
+      padding: 1.35rem 1.6rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.05);
+    }
+    .cell-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+    .md-cell h2 { margin: 0.25rem 0 0.6rem; color: #0c4a6e; font-size: 1.3rem; }
+    .md-cell p { margin: 0.4rem 0; color: #334155; font-size: 0.96rem; }
+    .math-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+    .math-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.65rem 0.9rem;
+      font-family: 'Consolas', monospace;
+      font-size: 0.86rem;
+      color: #0f172a;
+    }
+
+    /* Code + Execution Cell Styling */
+    .code-cell {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+    .code-toolbar {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.55rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .in-prompt { font-family: monospace; font-weight: 700; color: #0284c7; font-size: 0.92rem; }
+    .run-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      padding: 0.35rem 0.9rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .run-btn:hover { background: #0369a1; }
+    pre {
+      margin: 0;
+      padding: 1rem 1.25rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .out-block {
+      padding: 1.25rem;
+      background: #ffffff;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .out-prompt {
+      font-family: monospace;
+      font-weight: 700;
+      color: #059669;
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+    .stdout {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-family: monospace;
+      font-size: 0.86rem;
+      white-space: pre-line;
+      color: #1e293b;
+    }
+
+    /* Interactive Controls, KPIs, and Canvases */
+    .control-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+    }
+    .control-panel label { font-weight: 600; font-size: 0.9rem; color: #0c4a6e; display: block; margin-bottom: 0.35rem; }
     input[type=range] { width: 100%; accent-color: #0284c7; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+    .kpi span { display: block; font-size: 0.74rem; font-weight: 700; color: #64748b; }
+    .kpi strong { display: block; font-size: 1.25rem; color: #0284c7; margin-top: 0.2rem; }
+    canvas {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      display: block;
+      margin-top: 0.75rem;
+    }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <a href="index.html">← Back to JHA AI Portal</a>
-    <a class="colab-btn" href="https://google.com" target="_blank">▶ Open Full Code in Google Colab</a>
-  </div>
 
-  <div class="notebook">
-    <div class="cell">
-      <h2>[Markdown] Project 01: Green Hydrogen Sizer &amp; Constrained Cost Optimizer</h2>
-      <p><strong>Objective:</strong> Bridge <em>Material &amp; Energy Balances + Peng-Robinson Thermodynamics (GATE CH)</em> with <em>Cobb-Douglas Cost Optimization (UGC NET Economics)</em>.</p>
-      <div class="formula">
-        • Stoichiometric Water Balance: 1 kg H₂ requires 9.01 kg H₂O (1 kWh solar ≈ 0.021 kg H₂)<br>
-        • Real Gas Fugacity Boundary: f = P × Z &nbsp;(where Z = 1.054 compressibility factor)<br>
-        • Objective: Minimize LCOH = (Fixed Depreciation × Scale + Variable Solar Tariff Cost) / Total H₂ Yield
-      </div>
+  <!-- Top Navigation Bar -->
+  <header class="colab-bar">
+    <div class="brand">
+      <span class="co-badge">CO</span>
+      <span class="nb-name">01_Green_Hydrogen_Process_and_LCOH_Twin.ipynb</span>
     </div>
-
-    <div class="cell">
-      <h2>[Interactive Execution] Live Plant Scale &amp; Thermodynamic Simulator</h2>
-      <label>Asset Depreciation Base (INR): <span id="depVal">1200</span></label>
-      <input type="range" id="dep" min="500" max="3000" step="50" value="1200" oninput="calc()">
-      
-      <label>Nominal Storage Pressure (Bar): <span id="pressVal">350</span></label>
-      <input type="range" id="press" min="100" max="700" step="25" value="350" oninput="calc()">
-
-      <div class="grid">
-        <div class="metric"><span>OPTIMAL SCALE MULTIPLIER</span><strong id="mScale">0.5000</strong></div>
-        <div class="metric"><span>MINIMIZED LCOH</span><strong id="mLcoh">INR 335.42 / kg</strong></div>
-        <div class="metric"><span>FUGACITY BOUNDARY (f = P·Z)</span><strong id="mFug">368.90 Bar</strong></div>
-        <div class="metric"><span>WATER THROUGHPUT</span><strong id="mWater">354.99 kg/day</strong></div>
-      </div>
+    <div class="nav-btns">
+      <a class="btn-portal" href="index.html">← All 5 Projects</a>
+      <a class="btn-colab" href="https://google.com" target="_blank">Open in Colab ↗</a>
     </div>
+  </header>
 
-    <div class="cell">
-      <h2>[Python Source] Object-Oriented SLSQP Engine</h2>
+  <main class="container">
+
+    <!-- MARKDOWN CELL 1 -->
+    <section class="md-cell">
+      <span class="cell-tag">Markdown Cell 1 • Process &amp; Economic Architecture</span>
+      <h2>Green Hydrogen Electrolyzer Sizing &amp; Constrained Cost Optimization</h2>
+      <p>This notebook cell unifies <strong>Chemical Process Engineering (Material Balances &amp; Peng-Robinson Equation of State)</strong> with <strong>Microeconomic Production Cost Minimization (SLSQP Lagrangian)</strong>.</p>
+      <div class="math-strip">
+        <div class="math-item"><strong>1. Stoichiometry (GATE CH):</strong><br>1 kWh Solar → 0.021 kg H₂<br>1 kg H₂ requires 9.01 kg H₂O</div>
+        <div class="math-item"><strong>2. Real Gas EOS (Peng-Robinson):</strong><br>Fugacity f = P × Z<br>Compressibility Z = 1.054</div>
+        <div class="math-item"><strong>3. Cost Minimization (UGC NET):</strong><br>Min LCOH = (CapEx·x + OpEx) / (Yield·x)<br>Subject to: 0.5 ≤ x ≤ 5.0</div>
+      </div>
+    </section>
+
+    <!-- CODE CELL 1: PROCESS FLOW DIAGRAM SIMULATION -->
+    <section class="code-cell">
+      <div class="code-toolbar">
+        <span class="in-prompt">In: # Interactive Process Flow Diagram (PFD) &amp; Stream Material Balance</span>
+        <button class="run-btn" onclick="updateAll()">▶ Simulate Process Streams</button>
+      </div>
       <pre>class GreenHydrogenSizer(BaseEnergySystem):
-    def optimize_plant_scale_lagrangian(self, df_metrics, asset_depreciation_base):
-        h2_hourly_yield = solar_array * 0.021
-        water_mass_inlet = h2_hourly_yield * 9.01
-        res = minimize(objective_function, x0=[1.0], method='SLSQP', bounds=[(0.5, 5.0)])
-        return {"LCOH": round(res.fun, 2), "Fugacity_Bar": 350.0 * 1.054}</pre>
-    </div>
-  </div>
+    def simulate_process_streams(self, scale_multiplier, storage_pressure_bar):
+        water_inlet_kg = self.daily_h2_kg * 9.01 * scale_multiplier
+        fugacity_bar   = storage_pressure_bar * self.Z_COMPRESSIBILITY
+        return {"H2O_In": water_inlet_kg, "H2_Out": self.daily_h2_kg * scale_multiplier, "Fugacity": fugacity_bar}</pre>
+      <div class="out-block">
+        <span class="out-prompt">Out: Live Process Flow Diagram (Adjust Sliders to Update Stream Flows)</span>
 
-  <script>
-    const solar =;
-    const tariff = [4.2,4.2,4.2,4.2,4.5,5.8,7.2,8.5,8.5,6.0,5.5,5.5,5.5,6.0,7.5,8.5,9.2,9.2,8.0,6.5,5.0,4.2,4.2,4.2];
-    const baseH2 = solar.reduce((a, b) => a + b * 0.021, 0);
-    const varCost = solar.reduce((a, s, i) => a + s * tariff[i], 0);
-    function calc() {
-      const dep = parseFloat(document.getElementById('dep').value);
-      const press = parseFloat(document.getElementById('press').value);
-      document.getElementById('depVal').innerText = dep;
-      document.getElementById('pressVal').innerText = press;
-      const scale = 0.5;
-      const lcoh = (dep * scale + varCost) / (baseH2 * scale);
-      document.getElementById('mScale').innerText = scale.toFixed(4);
-      document.getElementById('mLcoh').innerText = `INR ${lcoh.toFixed(2)} / kg`;
-      document.getElementById('mFug').innerText = `${(press * 1.054).toFixed(2)} Bar`;
-      document.getElementById('mWater').innerText = `${(baseH2 * 9.01 * scale).toFixed(2)} kg/day`;
-    }
-    calc();
-  </script>
-</body>
-</html>
+        <div class="control-panel">
+          <div>
+            <label>Plant Scale Multiplier (x): <span id="scaleVal">1.50</span>x</label>
+            <input type="range" id="scaleSlider" min="0.50" max="5.00" step="0.10" value="1.50" oninput="updateAll()">
+          </div>
+          <div>
+            <label>Compressor Discharge Pressure (P): <span id="pressVal">350</span> Bar</label>
+            <input type="range" id="pressSlider" min="100" max="700" step="25" value="350" oninput="updateAll()">
+          </div>
+          <div>
+            <label>Fixed Depreciation Base (INR): <span id="depVal">1200</span></label>
+            <input type="range" id="depSlider" min="500" max="3000" step="50" value="1200" oninput="updateAll()">
+          </div>
+        </div>
+
+        <!-- LIVE PROCESS DIAGRAM CANVAS -->
+        <canvas id="pfdCanvas" width="940" height="250"></canvas>
+      </div>
+    </section>
+
+    <!-- MARKDOWN CELL 2 -->
+    <section class="md-cell">
+      <span class="cell-tag">Markdown Cell 2 • Lagrangian Optimization &amp; Hourly Telemetry</span>
+      <h2>24-Hour Solar Irradiance, Electrolytic Yield &amp; Grid Tariff Dynamics</h2>
+      <p>Below, Cell <code>[2]</code> evaluates the Levelized Cost of Hydrogen (LCOH) across the 24-hour solar profile and plots hourly solar generation (kW), scaled hydrogen output (kg/hr), and time-of-day grid electricity tariffs (INR/kWh).</p>
+    </section>
+
+    <!-- CODE CELL 2: KPI METRICS + 24-HOUR SIMULATION GRAPH -->
+    <section class="code-cell">
+      <div class="code-toolbar">
+        <span class="in-prompt">In: # Execute Lagrangian Cost Reconciler &amp; 24-Hour Time-Series Plot</span>
+        <button class="run-btn" onclick="updateAll()">▶ Run Cell</button>
+      </div>
+      <pre>lcoh_inr_per_kg = (asset_depreciation_base * scale_x + np.sum(solar_kw * grid_tariff)) / total_h2_kg
+plot_hourly_electrolyzer_telemetry(hours, solar_kw, h2_hourly_yield, grid_tariff)</pre>
+      <div class="out-block">
