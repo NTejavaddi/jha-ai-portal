@@ -26,6 +26,7 @@
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
     .kpi { background: var(--bg); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; text-align: center; }
     .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    canvas { width: 100%; border: 1px solid var(--border); border-radius: 6px; background: #fff; margin-top: 0.9rem; }
     select, input[type=range] { width: 100%; padding: 0.35rem; margin-bottom: 0.5rem; }
   </style>
 </head>
@@ -45,27 +46,28 @@
     </div>
 
     <div class="cell">
-      <div class="cell-top"><span>In: SQL Relational Join &amp; Kinetics Game Engine</span><button class="btn" onclick="sim()">▶ Run Cell</button></div>
+      <div class="cell-top"><span>In: SQL Relational Join &amp; Kinetics Game Engine</span><button class="btn" onclick="sim(true)">▶ Run Cell</button></div>
       <pre>def calculate_arrhenius_kinetics(throughput, temp_k):
     k = 0.5 * np.exp(-3800.0 / (8.314 * temp_k))
     return throughput * (1.0 - k * 0.15)</pre>
       <div class="out">
-        <span class="out-lbl">Out: SQLite Inner Join Table &amp; Interactive Strategy Simulator</span>
+        <span class="out-lbl" id="statusLbl">Out: SQLite Inner Join Table, Reactor Diagram &amp; Strategy Simulator</span>
         <table>
           <tr><th>Firm Name</th><th>Carbon Cap</th><th>Reactor</th><th>Base Temp</th><th>Throughput</th></tr>
           <tr><td>Aditya Petrochemicals</td><td>500.0 Tons</td><td>CSTR</td><td>550.0 K</td><td>45.0 GPM</td></tr>
           <tr><td>Godavari Polymers</td><td>350.0 Tons</td><td>PFR</td><td>650.0 K</td><td>60.0 GPM</td></tr>
         </table>
-        <label>Reactor Temperature (K): <b id="tLbl">550</b> K</label>
-        <input type="range" id="tIn" min="450" max="800" step="10" value="550" oninput="sim()">
+        <label>CSTR Operating Temperature (K): <b id="tLbl">550</b> K</label>
+        <input type="range" id="tIn" min="450" max="800" step="10" value="550" oninput="sim(false)">
         <label>Firm 1 Strategy:</label>
-        <select id="s1" onchange="sim()"><option value="0">0: Buy Carbon Allowances</option><option value="1" selected>1: Capital Catalyst Upgrade</option></select>
+        <select id="s1" onchange="sim(false)"><option value="0">0: Buy Carbon Allowances</option><option value="1" selected>1: Capital Catalyst Upgrade</option></select>
         <label>Firm 2 Strategy:</label>
-        <select id="s2" onchange="sim()"><option value="0">0: Buy Carbon Allowances</option><option value="1" selected>1: Capital Catalyst Upgrade</option></select>
+        <select id="s2" onchange="sim(false)"><option value="0">0: Buy Carbon Allowances</option><option value="1" selected>1: Capital Catalyst Upgrade</option></select>
         <div class="kpis">
           <div class="kpi"><span>Unreacted CO₂ Waste</span><strong id="co2Out">43.53 Tons/hr</strong></div>
           <div class="kpi"><span>Duopoly Payoff (Firm 1, Firm 2)</span><strong id="payOut">(-200, -200)</strong></div>
         </div>
+        <canvas id="cCanvas" width="900" height="230"></canvas>
       </div>
     </div>
   </div>
@@ -76,14 +78,42 @@
       document.getElementById('cBtn').className = t === 'colab' ? 'btn' : 'btn alt';
       document.getElementById('jBtn').className = t === 'jupyter' ? 'btn' : 'btn alt';
     }
-    function sim() {
+    function sim(clicked) {
+      if (clicked) {
+        document.getElementById('statusLbl').innerText = "✓ Cell Executed at " + new Date().toLocaleTimeString() + " — Reactor & Nash Payoffs Updated";
+      }
       const T = parseFloat(document.getElementById('tIn').value);
+      const s1 = document.getElementById('s1').value;
+      const s2 = document.getElementById('s2').value;
       document.getElementById('tLbl').innerText = T;
       const k = 0.5 * Math.exp(-3800 / (8.314 * T));
-      document.getElementById('co2Out').innerText = (45.0 * (1 - k * 0.15)).toFixed(2) + " Tons/hr";
-      document.getElementById('payOut').innerText = pay[document.getElementById('s1').value + "," + document.getElementById('s2').value];
+      const co2 = 45.0 * (1 - k * 0.15);
+      const key = s1 + "," + s2;
+      document.getElementById('co2Out').innerText = co2.toFixed(2) + " Tons/hr";
+      document.getElementById('payOut').innerText = pay.hasOwnProperty(key) ? pay.valueOf()[key] : "(-200, -200)";
+
+      const ctx = document.getElementById('cCanvas').getContext('2d');
+      ctx.clearRect(0, 0, 900, 230);
+      function box(x, y, w, h, t1, t2, bg) {
+        ctx.fillStyle = bg; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2;
+        ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(t1, x + w/2, y + 25);
+        ctx.font = "11px monospace"; ctx.fillText(t2, x + w/2, y + 45);
+      }
+      box(30, 35, 190, 62, "FEEDSTOCK INLET", "45.0 GPM Hydrocarbon", "#e0f2fe");
+      box(300, 35, 220, 62, "CSTR REACTOR (T=" + T + "K)", "Rate k = " + k.toFixed(4) + " s⁻¹", "#fef9c3");
+      box(600, 35, 250, 62, "FLUE GAS & CO2 STACK", "Unreacted: " + co2.toFixed(2) + " Tons/hr", "#fee2e2");
+
+      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(220, 66); ctx.lineTo(300, 66); ctx.moveTo(520, 66); ctx.lineTo(600, 66); ctx.stroke();
+
+      box(30, 130, 820, 72, "NASH EQUILIBRIUM CARBON MARKET ENGINE",
+          "Firm 1: " + (s1 === "1" ? "Catalyst Upgrade" : "Buy Credits") +
+          "  |  Firm 2: " + (s2 === "1" ? "Catalyst Upgrade" : "Buy Credits") +
+          "  -->  Payoff Vector: " + pay.valueOf()[key], "#dcfce7");
     }
-    sim();
+    sim(false);
   </script>
 </body>
 </html>
