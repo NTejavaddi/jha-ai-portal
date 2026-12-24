@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 02: Carbon Basin Market Simulator</title>
+  <style>
+    :root { --bg: #f0f9ff; --card: #ffffff; --border: #bae6fd; --accent: #0284c7; --text: #0f172a; --code-bg: #0f172a; --code-fg: #e2e8f0; }
+    body.jupyter { --bg: #f5f5f5; --card: #ffffff; --border: #cccccc; --accent: #f37626; --text: #111111; --code-bg: #f8f8f8; --code-fg: #111111; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .nav a { text-decoration: none; color: var(--accent); font-weight: 700; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 0.4rem 0.85rem; border-radius: 5px; font-weight: 600; cursor: pointer; margin-left: 0.4rem; }
+    .btn.alt { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .wrap { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+    .md { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .tag { font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .cell { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1.25rem; overflow: hidden; }
+    .cell-top { background: rgba(2,132,199,0.06); padding: 0.5rem 1rem; display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-weight: 700; color: var(--accent); }
+    pre { margin: 0; padding: 1rem; background: var(--code-bg); color: var(--code-fg); font-size: 0.85rem; overflow-x: auto; }
+    .out { padding: 1.25rem; border-top: 1px dashed var(--border); }
+    .out-lbl { font-family: monospace; font-weight: 700; color: #059669; font-size: 0.85rem; display: block; margin-bottom: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem; text-align: left; }
+    th { background: rgba(2,132,199,0.1); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; text-align: center; }
+    .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    select, input[type=range] { width: 100%; padding: 0.35rem; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">← Back to Portal</a>
+    <div>
+      <button class="btn" id="cBtn" onclick="setTheme('colab')">Colab Style</button>
+      <button class="btn alt" id="jBtn" onclick="setTheme('jupyter')">Jupyter Style</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="md">
+      <span class="tag">Markdown Description</span>
+      <h2>Project 02: Relational SQLite RDBMS, Arrhenius Kinetics &amp; Duopoly Game</h2>
+      <p>Links relational chemical plant tables (<code>INNER JOIN</code>) with <strong>Arrhenius Reaction Kinetics</strong> (<code>k = k₀·exp(-Eₐ/RT)</code>) and <strong>Non-Cooperative Cournot/Bertrand Nash Equilibrium</strong> payoff matrices.</p>
+    </div>
+
+    <div class="cell">
+      <div class="cell-top"><span>In: SQL Relational Join &amp; Kinetics Game Engine</span><button class="btn" onclick="sim()">▶ Run Cell</button></div>
+      <pre>def calculate_arrhenius_kinetics(throughput, temp_k):
+    k = 0.5 * np.exp(-3800.0 / (8.314 * temp_k))
+    return throughput * (1.0 - k * 0.15)</pre>
+      <div class="out">
+        <span class="out-lbl">Out: SQLite Inner Join Table &amp; Interactive Strategy Simulator</span>
+        <table>
+          <tr><th>Firm Name</th><th>Carbon Cap</th><th>Reactor</th><th>Base Temp</th><th>Throughput</th></tr>
+          <tr><td>Aditya Petrochemicals</td><td>500.0 Tons</td><td>CSTR</td><td>550.0 K</td><td>45.0 GPM</td></tr>
+          <tr><td>Godavari Polymers</td><td>350.0 Tons</td><td>PFR</td><td>650.0 K</td><td>60.0 GPM</td></tr>
+        </table>
+        <label>Reactor Temperature (K): <b id="tLbl">550</b> K</label>
+        <input type="range" id="tIn" min="450" max="800" step="10" value="550" oninput="sim()">
+        <label>Firm 1 Strategy:</label>
+        <select id="s1" onchange="sim()"><option value="0">0: Buy Carbon Allowances</option><option value="1" selected>1: Capital Catalyst Upgrade</option></select>
+        <label>Firm 2 Strategy:</label>
+        <select id="s2" onchange="sim()"><option value="0">0: Buy Carbon Allowances</option><option value="1" selected>1: Capital Catalyst Upgrade</option></select>
+        <div class="kpis">
+          <div class="kpi"><span>Unreacted CO₂ Waste</span><strong id="co2Out">43.53 Tons/hr</strong></div>
+          <div class="kpi"><span>Duopoly Payoff (Firm 1, Firm 2)</span><strong id="payOut">(-200, -200)</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const pay = {"0,0": "(-450, -450)", "0,1": "(-600, -150)", "1,0": "(-150, -600)", "1,1": "(-200, -200)"};
+    function setTheme(t) {
+      document.body.className = t === 'jupyter' ? 'jupyter' : '';
+      document.getElementById('cBtn').className = t === 'colab' ? 'btn' : 'btn alt';
+      document.getElementById('jBtn').className = t === 'jupyter' ? 'btn' : 'btn alt';
+    }
+    function sim() {
+      const T = parseFloat(document.getElementById('tIn').value);
+      document.getElementById('tLbl').innerText = T;
+      const k = 0.5 * Math.exp(-3800 / (8.314 * T));
+      document.getElementById('co2Out').innerText = (45.0 * (1 - k * 0.15)).toFixed(2) + " Tons/hr";
+      document.getElementById('payOut').innerText = pay[document.getElementById('s1').value + "," + document.getElementById('s2').value];
+    }
+    sim();
+  </script>
+</body>
+</html>
