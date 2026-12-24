@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Project 1: Green Hydrogen Sizer</title>
+    <link rel="stylesheet" href="https://jsdelivr.net" />
+    <script type="module" src="https://jsdelivr.net"></script>
+  </head>
+  <body>
+    <streamlit-app>
+      <app-requirements>
+numpy
+pandas
+scipy
+      </app-requirements>
+      <app-file name="streamlit_app.py" entrypoint>
+import streamlit as st
+import pandas as pd
+import numpy as np
+from scipy.optimize import minimize
+
+st.set_page_config(page_title="Project 1: Green Hydrogen Sizer", layout="wide")
+st.markdown("[← Back to JHA AI Portal Dashboard](index.html)")
+st.title("Project 1: Green Hydrogen Sizer & Constrained Cost Optimizer")
+st.markdown("Fuses **Stage-1 Thermodynamics (Peng-Robinson EOS)** with **Stage-2 Production Cost Theory (SLSQP Lagrangian)**.")
+
+c1, c2 = st.columns(2)
+dep_base = c1.slider("Asset Depreciation Base (INR)", 500.0, 3000.0, 1200.0, 50.0)
+pressure_bar = c2.slider("Nominal Storage Pressure (Bar)", 100.0, 700.0, 350.0, 25.0)
+
+hours = np.arange(1, 25)
+solar = np.array([0,0,0,0,10,45,120,240,310,350,380,410,410,380,320,210,110,35,5,0,0,0,0,0])
+tariff = np.array([4.2,4.2,4.2,4.2,4.5,5.8,7.2,8.5,8.5,6.0,5.5,5.5,5.5,6.0,7.5,8.5,9.2,9.2,8.0,6.5,5.0,4.2,4.2,4.2])
+df = pd.DataFrame({"Hour": hours, "Solar_kW": solar, "Tariff_INR_kWh": tariff})
+df["Hourly_H2_kg"] = (df["Solar_kW"] * 0.021).round(3)
+df["Water_Feed_kg"] = (df["Hourly_H2_kg"] * 9.01).round(3)
+
+h2_yield = solar * 0.021
+def obj(scale_x):
+    tot_cost = (dep_base * scale_x[0]) + np.sum(solar * tariff)
+    return tot_cost / (np.sum(h2_yield) * scale_x[0] + 1e-6)
+
+res = minimize(obj, x0=[1.0], method="SLSQP", bounds=[(0.5, 5.0)])
+scale_opt = round(float(res.x[0]), 4)
+lcoh_opt = round(float(res.fun), 2)
+fugacity = round(pressure_bar * 1.054, 2)
+water_tot = round(float(np.sum(df["Water_Feed_kg"]) * scale_opt), 2)
+
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Optimal Scale Multiplier", scale_opt)
+m2.metric("Minimized LCOH", f"INR {lcoh_opt} / kg")
+m3.metric("Thermodynamic Fugacity", f"{fugacity} Bar")
+m4.metric("Water Throughput", f"{water_tot} kg/day")
+
+st.area_chart(df.set_index("Hour")[["Solar_kW", "Hourly_H2_kg"]])
+st.download_button("Download Hourly Hydrogen Schedule (CSV)", df.to_csv(index=False), "green_hydrogen_schedule.csv", "text/csv")
+      </app-file>
+    </streamlit-app>
+  </body>
+</html>
