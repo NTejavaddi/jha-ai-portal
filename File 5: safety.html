@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 05: Vision Safety &amp; CAPM Risk Desk</title>
+  <style>
+    :root { --bg: #f0f9ff; --card: #ffffff; --border: #bae6fd; --accent: #0284c7; --text: #0f172a; --code-bg: #0f172a; --code-fg: #e2e8f0; }
+    body.jupyter { --bg: #f5f5f5; --card: #ffffff; --border: #cccccc; --accent: #f37626; --text: #111111; --code-bg: #f8f8f8; --code-fg: #111111; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .nav a { text-decoration: none; color: var(--accent); font-weight: 700; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 0.4rem 0.85rem; border-radius: 5px; font-weight: 600; cursor: pointer; margin-left: 0.4rem; }
+    .btn.alt { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .wrap { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+    .md { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .tag { font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .cell { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1.25rem; overflow: hidden; }
+    .cell-top { background: rgba(2,132,199,0.06); padding: 0.5rem 1rem; display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-weight: 700; color: var(--accent); }
+    pre { margin: 0; padding: 1rem; background: var(--code-bg); color: var(--code-fg); font-size: 0.85rem; overflow-x: auto; }
+    .out { padding: 1.25rem; border-top: 1px dashed var(--border); }
+    .out-lbl { font-family: monospace; font-weight: 700; color: #059669; font-size: 0.85rem; display: block; margin-bottom: 0.6rem; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; text-align: center; }
+    .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    .ok { background: #dcfce7; color: #166534; padding: 0.75rem; border-radius: 6px; margin-top: 0.75rem; font-weight: 600; }
+    .err { background: #fee2e2; color: #991b1b; padding: 0.75rem; border-radius: 6px; margin-top: 0.75rem; font-weight: 600; }
+    select, input[type=range] { width: 100%; padding: 0.35rem; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">← Back to Portal</a>
+    <div>
+      <button class="btn" id="cBtn" onclick="setTheme('colab')">Colab Style</button>
+      <button class="btn alt" id="jBtn" onclick="setTheme('jupyter')">Jupyter Style</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="md">
+      <span class="tag">Markdown Description</span>
+      <h2>Project 05: Vision Thermal Safety Twin &amp; CAPM Hedging Desk</h2>
+      <p>Couples thermal sensor pixel variance detection with <strong>Capital Asset Pricing Model (CAPM)</strong> expected return targets (<code>E(R) = Rf + β(Rm - Rf)</code>) and automated purge-valve triggers.</p>
+    </div>
+
+    <div class="cell">
+      <div class="cell-top"><span>In: Thermal Pixel Variance &amp; CAPM Policy Engine</span><button class="btn" onclick="sim()">▶ Run Cell</button></div>
+      <pre>expected_return = rf + beta * (rm - rf)
+if np.var(thermal_matrix) > 1100.0:
+    trigger = "CRITICAL THERMAL SPIKE: PURGE VALVE & SHORT ENERGY FUTURES"</pre>
+      <div class="out">
+        <span class="out-lbl">Out: Risk Telemetry &amp; Automated Agentic Action</span>
+        <label>Asset Beta (β): <b id="bLbl">1.45</b></label>
+        <input type="range" id="bIn" min="0.50" max="2.50" step="0.05" value="1.45" oninput="sim()">
+        <label>Thermal Camera Telemetry Feed:</label>
+        <select id="mIn" onchange="sim()"><option value="nom">Nominal Run (Variance = 18.75)</option><option value="spk">Critical Thermal Spike (Variance = 1302.40)</option></select>
+        <div class="kpis">
+          <div class="kpi"><span>CAPM Expected Return</span><strong id="cOut">15.20%</strong></div>
+          <div class="kpi"><span>Pixel Matrix Variance</span><strong id="vOut">18.75</strong></div>
+        </div>
+        <div id="msg" class="ok">STABLE BOUNDARY: Maintaining reflux distillation column throughput.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function setTheme(t) {
+      document.body.className = t === 'jupyter' ? 'jupyter' : '';
+      document.getElementById('cBtn').className = t === 'colab' ? 'btn' : 'btn alt';
+      document.getElementById('jBtn').className = t === 'jupyter' ? 'btn' : 'btn alt';
+    }
+    function sim() {
+      const b = parseFloat(document.getElementById('bIn').value);
+      const m = document.getElementById('mIn').value;
+      document.getElementById('bLbl').innerText = b.toFixed(2);
+      document.getElementById('cOut').innerText = ((0.065 + b * 0.06) * 100).toFixed(2) + "%";
+      const box = document.getElementById('msg');
+      if (m === 'spk') {
+        document.getElementById('vOut').innerText = "1302.40";
+        box.className = "err";
+        box.innerText = "HIGH RISK ALERT: Critical thermal spike — Activating emergency purge valve & shorting energy futures!";
+      } else {
+        document.getElementById('vOut').innerText = "18.75";
+        box.className = "ok";
+        box.innerText = "STABLE BOUNDARY: Conditions nominal — Maintaining reflux distillation column throughput.";
+      }
+    }
+    sim();
+  </script>
+</body>
+</html>
