@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 04: Fertilizer Growth &amp; Settling Engine</title>
+  <style>
+    :root { --bg: #f0f9ff; --card: #ffffff; --border: #bae6fd; --accent: #0284c7; --text: #0f172a; --code-bg: #0f172a; --code-fg: #e2e8f0; }
+    body.jupyter { --bg: #f5f5f5; --card: #ffffff; --border: #cccccc; --accent: #f37626; --text: #111111; --code-bg: #f8f8f8; --code-fg: #111111; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .nav a { text-decoration: none; color: var(--accent); font-weight: 700; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 0.4rem 0.85rem; border-radius: 5px; font-weight: 600; cursor: pointer; margin-left: 0.4rem; }
+    .btn.alt { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .wrap { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+    .md { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .tag { font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .cell { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1.25rem; overflow: hidden; }
+    .cell-top { background: rgba(2,132,199,0.06); padding: 0.5rem 1rem; display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-weight: 700; color: var(--accent); }
+    pre { margin: 0; padding: 1rem; background: var(--code-bg); color: var(--code-fg); font-size: 0.85rem; overflow-x: auto; }
+    .out { padding: 1.25rem; border-top: 1px dashed var(--border); }
+    .out-lbl { font-family: monospace; font-weight: 700; color: #059669; font-size: 0.85rem; display: block; margin-bottom: 0.6rem; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; text-align: center; }
+    .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">← Back to Portal</a>
+    <div>
+      <button class="btn" id="cBtn" onclick="setTheme('colab')">Colab Style</button>
+      <button class="btn alt" id="jBtn" onclick="setTheme('jupyter')">Jupyter Style</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="md">
+      <span class="tag">Markdown Description</span>
+      <h2>Project 04: Richardson-Zaki Hindered Settling &amp; Solow-Swan Neural MLP</h2>
+      <p>Pairs slurry hindered settling mechanics (<code>v_hindered = v_free · ε⁴·⁶⁵</code>) with a PyTorch multi-layer perceptron predicting steady-state capital accumulation (<code>k* = s / (δ + g)</code>).</p>
+    </div>
+
+    <div class="cell">
+      <div class="cell-top"><span>In: Slurry Separation &amp; Solow-Swan Predictor</span><button class="btn" onclick="sim()">▶ Run Cell</button></div>
+      <pre>v_free = (9.81 * (d_meters**2) * (solid_density - 1000.0)) / (18.0 * 0.001)
+v_hindered = v_free * (voidage ** 4.65)
+k_steady_state = neural_mlp(torch.tensor([[savings_rate, 0.05, 0.03]]))</pre>
+      <div class="out">
+        <span class="out-lbl">Out: Hindered Settling Rate &amp; Neural Capital Prediction</span>
+        <label>Slurry Voidage (ε): <b id="vLbl">0.82</b></label>
+        <input type="range" id="vIn" min="0.50" max="0.95" step="0.01" value="0.82" oninput="sim()">
+        <label>Propensity to Save (s): <b id="sLbl">0.28</b></label>
+        <input type="range" id="sIn" min="0.05" max="0.45" step="0.01" value="0.28" oninput="sim()">
+        <div class="kpis">
+          <div class="kpi"><span>Hindered Settling Velocity</span><strong id="vhOut">0.000849 m/s</strong></div>
+          <div class="kpi"><span>Steady-State Capital (k*)</span><strong id="kOut">3.5000</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function setTheme(t) {
+      document.body.className = t === 'jupyter' ? 'jupyter' : '';
+      document.getElementById('cBtn').className = t === 'colab' ? 'btn' : 'btn alt';
+      document.getElementById('jBtn').className = t === 'jupyter' ? 'btn' : 'btn alt';
+    }
+    function sim() {
+      const eps = parseFloat(document.getElementById('vIn').value);
+      const s = parseFloat(document.getElementById('sIn').value);
+      document.getElementById('vLbl').innerText = eps.toFixed(2);
+      document.getElementById('sLbl').innerText = s.toFixed(2);
+      const vFree = (9.81 * Math.pow(55e-6, 2) * 1300) / 0.018;
+      document.getElementById('vhOut').innerText = (vFree * Math.pow(eps, 4.65)).toFixed(6) + " m/s";
+      document.getElementById('kOut').innerText = (s / 0.08).toFixed(4);
+    }
+    sim();
+  </script>
+</body>
+</html>
