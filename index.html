@@ -26,9 +26,6 @@ st.set_page_config(page_title="JHA AI Portal | Techno-Economic Suite", layout="w
 st.title("JHA AI Portal: Techno-Economic & Process Intelligence Suite")
 st.markdown("Bridging **Chemical Engineering (GATE CH)**, **Econometrics & Game Theory (UGC NET)**, and **Neural Networks**.")
 
-# =====================================================================
-# 1. GREEN HYDROGEN SIZER (COBB-DOUGLAS & PENG-ROBINSON EOS)
-# =====================================================================
 class GreenHydrogenSizer:
     def __init__(self):
         self.Z_COMPRESSIBILITY = 1.054
@@ -62,9 +59,6 @@ class GreenHydrogenSizer:
             "water": round(float(np.sum(water_inlet) * res.x[0]), 2),
         }
 
-# =====================================================================
-# 2. CARBON BASIN RDBMS, ARRHENIUS KINETICS & NASH EQUILIBRIUM
-# =====================================================================
 class CarbonBasinRDBMSEngine:
     def __init__(self):
         self.conn = sqlite3.connect(":memory:")
@@ -90,9 +84,6 @@ class CarbonBasinRDBMSEngine:
     def payoff(self, s1: int, s2: int) -> tuple:
         return {(0, 0): (-450, -450), (0, 1): (-600, -150), (1, 0): (-150, -600), (1, 1): (-200, -200)}[(s1, s2)]
 
-# =====================================================================
-# 3. PETROCHEMICAL ECONOMETRICS (OLS BLUE) & BERNOULLI HYDRAULICS
-# =====================================================================
 class PetrochemicalEconometricEngine:
     def stream_data(self) -> pd.DataFrame:
         np.random.seed(42)
@@ -115,9 +106,6 @@ class PetrochemicalEconometricEngine:
         vel = ((flow_gpm * 0.00378541) / 60.0) / area
         return 0.5 * 780.0 * (vel ** 2)
 
-# =====================================================================
-# 4. FERTILIZER STOKES SETTLING & SOLOW-SWAN NEURAL MLP
-# =====================================================================
 class FertilizerGrowthDeepEngine:
     def stokes_curve(self, d_microns: float, rho_p: float) -> pd.DataFrame:
         voids = np.linspace(0.50, 0.95, 25)
@@ -145,9 +133,6 @@ class FertilizerGrowthDeepEngine:
         test_x = np.array([[s_rate, delta, g_tech]])
         return float((np.maximum(0, test_x @ W1 + b1) @ W2 + b2)[0, 0])
 
-# =====================================================================
-# 5. VISION THERMAL SAFETY TWIN & CAPM RISK DESK
-# =====================================================================
 class AgenticIndustrialRiskDesk:
     def __init__(self, rf: float, rm: float, beta: float):
         self.rf, self.rm, self.beta = rf, rm, beta
@@ -161,9 +146,6 @@ class AgenticIndustrialRiskDesk:
             return {"status": "HIGH RISK ALERT", "var": round(var_val, 2), "action": "CRITICAL THERMAL SPIKE: ACTIVATING EMERGENCY PURGE VALVE & SHORTING ENERGY FUTURES"}
         return {"status": "STABLE BOUNDARY", "var": round(var_val, 2), "action": "CONDITIONS NOMINAL: MAINTAINING REFLUX DISTILLATION COLUMN THROUGHPUT"}
 
-# =====================================================================
-# INTERACTIVE DASHBOARD TABS + VISUALIZATIONS + CSV DOWNLOADS
-# =====================================================================
 tabs = st.tabs([
     "1. Green Hydrogen Sizer",
     "2. Carbon Basin RDBMS",
@@ -201,3 +183,21 @@ with tabs[1]:
         st.metric("Unreacted CO2 Waste at Selected Temp", f"{current_co2:.2f} Tons/hr")
         st.line_chart(curve_df.set_index("Temperature_K"))
     with col2:
+        f1 = st.selectbox("Firm 1 Strategy", [0, 1], index=1, format_func=lambda x: "1: Catalyst Upgrade" if x == 1 else "0: Buy Carbon Credits")
+        f2 = st.selectbox("Firm 2 Strategy", [0, 1], index=1, format_func=lambda x: "1: Catalyst Upgrade" if x == 1 else "0: Buy Carbon Credits")
+        st.metric("Duopoly Payoff Vector (Firm 1, Firm 2)", str(b2.payoff(f1, f2)))
+        st.download_button("Download RDBMS Join Output (CSV)", joined_df.to_csv(index=False), "carbon_basin_rdbms.csv", "text/csv")
+
+with tabs[2]:
+    st.subheader("OLS BLUE Regression & Bernoulli Pipeline Hydraulics")
+    e3 = PetrochemicalEconometricEngine()
+    df3 = e3.stream_data()
+    beta_ols, next_f = e3.fit_ols_and_forecast(df3)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Predicted Column Feed Flow", f"{next_f:.2f} GPM")
+    c2.metric("Bernoulli Pressure Drop", f"{e3.bernoulli_drop(next_f):.2f} Pa")
+    c3.metric("Repo Rate Elasticity (Beta_2)", f"{beta_ols[2]:.3f}")
+    st.line_chart(df3[["Column_Feed_Velocity_GPM", "WPI_Inflation", "RBI_Repo_Rate"]])
+    st.download_button("Download 36-Month Macro & Flow Series (CSV)", df3.reset_index().to_csv(index=False), "petrochemical_macro_series.csv", "text/csv")
+
+with tabs[3]:
