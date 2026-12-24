@@ -8,7 +8,6 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #eef6ff; color: #0f172a; line-height: 1.6; }
 
-    /* Colab Top Navigation Bar */
     .colab-bar {
       background: #ffffff;
       border-bottom: 1px solid #cbd5e1;
@@ -28,10 +27,8 @@
     .btn-portal { text-decoration: none; color: #0284c7; background: #f0f9ff; border: 1px solid #bae6fd; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.88rem; }
     .btn-colab { text-decoration: none; color: #fff; background: #0284c7; padding: 0.45rem 0.95rem; border-radius: 6px; font-weight: 600; font-size: 0.88rem; }
 
-    /* Main Notebook Layout */
     .container { max-width: 1020px; margin: 1.75rem auto; padding: 0 1.25rem 3.5rem; }
 
-    /* Markdown Cell Styling */
     .md-cell {
       background: #ffffff;
       border: 1px solid #dbeafe;
@@ -71,7 +68,6 @@
       color: #0f172a;
     }
 
-    /* Code + Execution Cell Styling */
     .code-cell {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -134,7 +130,6 @@
       color: #1e293b;
     }
 
-    /* Interactive Controls, KPIs, and Canvases */
     .control-panel {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -174,7 +169,6 @@
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
   <header class="colab-bar">
     <div class="brand">
       <span class="co-badge">CO</span>
@@ -192,11 +186,11 @@
     <section class="md-cell">
       <span class="cell-tag">Markdown Cell 1 • Process &amp; Economic Architecture</span>
       <h2>Green Hydrogen Electrolyzer Sizing &amp; Constrained Cost Optimization</h2>
-      <p>This notebook cell unifies <strong>Chemical Process Engineering (Material Balances &amp; Peng-Robinson Equation of State)</strong> with <strong>Microeconomic Production Cost Minimization (SLSQP Lagrangian)</strong>.</p>
+      <p>This module unifies <strong>Chemical Process Thermodynamics (Material Balances &amp; Peng-Robinson Equation of State)</strong> with <strong>Microeconomic Production Cost Minimization (SLSQP Lagrangian)</strong>.</p>
       <div class="math-strip">
-        <div class="math-item"><strong>1. Stoichiometry :</strong><br>1 kWh Solar → 0.021 kg H₂<br>1 kg H₂ requires 9.01 kg H₂O</div>
-        <div class="math-item"><strong>2. Real Gas EOS (Peng-Robinson):</strong><br>Fugacity f = P × Z<br>Compressibility Z = 1.054</div>
-        <div class="math-item"><strong>3. Cost Minimization (UGC NET):</strong><br>Min LCOH = (CapEx·x + OpEx) / (Yield·x)<br>Subject to: 0.5 ≤ x ≤ 5.0</div>
+        <div class="math-item"><strong>1. Electrolytic Mass Balance:</strong><br>1 kWh Solar → 0.021 kg H₂<br>1 kg H₂ requires 9.01 kg H₂O</div>
+        <div class="math-item"><strong>2. Peng-Robinson Real Gas EOS:</strong><br>Fugacity f = P × Z<br>Compressibility Z = 1.054</div>
+        <div class="math-item"><strong>3. Constrained Cost Objective:</strong><br>Min LCOH = (CapEx·x + OpEx) / (Yield·x)<br>Bounds: 0.5 ≤ x ≤ 5.0</div>
       </div>
     </section>
 
@@ -207,12 +201,15 @@
         <button class="run-btn" onclick="updateAll()">▶ Simulate Process Streams</button>
       </div>
       <pre>class GreenHydrogenSizer(BaseEnergySystem):
+    def __init__(self):
+        self.Z_COMPRESSIBILITY = 1.054  # Derived Equation of State (EOS) factor
+
     def simulate_process_streams(self, scale_multiplier, storage_pressure_bar):
         water_inlet_kg = self.daily_h2_kg * 9.01 * scale_multiplier
         fugacity_bar   = storage_pressure_bar * self.Z_COMPRESSIBILITY
         return {"H2O_In": water_inlet_kg, "H2_Out": self.daily_h2_kg * scale_multiplier, "Fugacity": fugacity_bar}</pre>
       <div class="out-block">
-        <span class="out-prompt">Out: Live Process Flow Diagram (Adjust Sliders to Update Stream Flows)</span>
+        <span class="out-prompt">Out: Live Process Flow Diagram (Move Sliders to Update Stream Flows)</span>
 
         <div class="control-panel">
           <div>
@@ -229,7 +226,6 @@
           </div>
         </div>
 
-        <!-- LIVE PROCESS DIAGRAM CANVAS -->
         <canvas id="pfdCanvas" width="940" height="250"></canvas>
       </div>
     </section>
@@ -238,7 +234,7 @@
     <section class="md-cell">
       <span class="cell-tag">Markdown Cell 2 • Lagrangian Optimization &amp; Hourly Telemetry</span>
       <h2>24-Hour Solar Irradiance, Electrolytic Yield &amp; Grid Tariff Dynamics</h2>
-      <p>Below, Cell <code>[2]</code> evaluates the Levelized Cost of Hydrogen (LCOH) across the 24-hour solar profile and plots hourly solar generation (kW), scaled hydrogen output (kg/hr), and time-of-day grid electricity tariffs (INR/kWh).</p>
+      <p>Cell <code>[2]</code> evaluates the Levelized Cost of Hydrogen (LCOH) across the 24-hour solar profile and plots hourly solar power input (kW), scaled hydrogen yield (kg/hr), and time-of-day grid electricity tariffs (INR/kWh).</p>
     </section>
 
     <!-- CODE CELL 2: KPI METRICS + 24-HOUR SIMULATION GRAPH -->
@@ -250,3 +246,7 @@
       <pre>lcoh_inr_per_kg = (asset_depreciation_base * scale_x + np.sum(solar_kw * grid_tariff)) / total_h2_kg
 plot_hourly_electrolyzer_telemetry(hours, solar_kw, h2_hourly_yield, grid_tariff)</pre>
       <div class="out-block">
+        <span class="out-prompt">Out: Reconciled Techno-Economic KPIs &amp; Hourly Simulation Graph</span>
+
+        <div class="kpi-row">
+          <div class="kpi"><span>DAILY H₂ PRODUCTION</span><strong id="kpiH2">109.46 kg/day</strong></div>
