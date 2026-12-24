@@ -23,6 +23,7 @@
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
     .kpi { background: var(--bg); border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; text-align: center; }
     .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    canvas { width: 100%; border: 1px solid var(--border); border-radius: 6px; background: #fff; margin-top: 0.9rem; }
     input[type=range] { width: 100%; accent-color: var(--accent); }
   </style>
 </head>
@@ -42,19 +43,20 @@
     </div>
 
     <div class="cell">
-      <div class="cell-top"><span>In: Econometric Shock to Bernoulli Pressure Drop</span><button class="btn" onclick="sim()">▶ Run Cell</button></div>
+      <div class="cell-top"><span>In: Econometric Shock to Bernoulli Pressure Drop</span><button class="btn" onclick="sim(true)">▶ Run Cell</button></div>
       <pre>def calculate_bernoulli_pressure_drop(predicted_velocity_gpm):
     vel_m_s = ((predicted_velocity_gpm * 0.00378541) / 60.0) / (np.pi * 0.05**2)
     return 0.5 * 780.0 * (vel_m_s ** 2)</pre>
       <div class="out">
-        <span class="out-lbl">Out: Live Macroeconomic &amp; Fluid Hydraulics Output</span>
+        <span class="out-lbl" id="statusLbl">Out: Live Pipeline Schematic &amp; Hydraulics Output</span>
         <label>RBI Policy Repo Rate: <b id="rLbl">6.50</b>%</label>
-        <input type="range" id="rIn" min="5.0" max="8.5" step="0.25" value="6.5" oninput="sim()">
+        <input type="range" id="rIn" min="5.0" max="8.5" step="0.25" value="6.5" oninput="sim(false)">
         <div class="kpis">
           <div class="kpi"><span>Predicted Column Feed</span><strong id="qOut">11.30 GPM</strong></div>
           <div class="kpi"><span>Pipeline Velocity</span><strong id="vOut">0.0908 m/s</strong></div>
           <div class="kpi"><span>Bernoulli Pressure Drop</span><strong id="pOut">3.22 Pa</strong></div>
         </div>
+        <canvas id="pCanvas" width="900" height="220"></canvas>
       </div>
     </div>
   </div>
@@ -64,7 +66,10 @@
       document.getElementById('cBtn').className = t === 'colab' ? 'btn' : 'btn alt';
       document.getElementById('jBtn').className = t === 'jupyter' ? 'btn' : 'btn alt';
     }
-    function sim() {
+    function sim(clicked) {
+      if (clicked) {
+        document.getElementById('statusLbl').innerText = "✓ Cell Executed at " + new Date().toLocaleTimeString() + " — Pipeline Hydraulics Re-simulated";
+      }
       const r = parseFloat(document.getElementById('rIn').value);
       document.getElementById('rLbl').innerText = r.toFixed(2);
       const gpm = 16.5 - 0.8 * r;
@@ -73,8 +78,30 @@
       document.getElementById('qOut').innerText = gpm.toFixed(2) + " GPM";
       document.getElementById('vOut').innerText = v.toFixed(4) + " m/s";
       document.getElementById('pOut').innerText = dp.toFixed(2) + " Pa";
+
+      const ctx = document.getElementById('pCanvas').getContext('2d');
+      ctx.clearRect(0, 0, 900, 220);
+
+      // Draw pipeline schematic
+      ctx.fillStyle = "#e0f2fe"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2;
+      ctx.fillRect(30, 55, 190, 75); ctx.strokeRect(30, 55, 190, 75);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("MACRO POLICY SHOCK", 125, 85);
+      ctx.font = "11px monospace"; ctx.fillText("Repo Rate: " + r.toFixed(2) + "%", 125, 106);
+
+      // Pipe cylinder
+      ctx.fillStyle = "#bae6fd"; ctx.fillRect(220, 78, 430, 30); ctx.strokeRect(220, 78, 430, 30);
+      ctx.fillStyle = "#0369a1"; ctx.font = "bold 12px monospace";
+      ctx.fillText("NAPHTHA PIPE (D=0.10m) | v = " + v.toFixed(4) + " m/s | ΔP = " + dp.toFixed(2) + " Pa", 435, 97);
+
+      // Fractionation column
+      ctx.fillStyle = "#dcfce7"; ctx.fillRect(650, 25, 210, 145); ctx.strokeRect(650, 25, 210, 145);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("FRACTIONATION COLUMN", 755, 85);
+      ctx.font = "11px monospace"; ctx.fillText("Feed: " + gpm.toFixed(2) + " GPM", 755, 108);
+      ctx.fillText("Density: 780 kg/m³", 755, 128);
     }
-    sim();
+    sim(false);
   </script>
 </body>
 </html>
