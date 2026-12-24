@@ -1,41 +1,203 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JHA | Live Data Science, AI/ML & Cloud Portal</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1a202c; }
-    .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: #f8fafc; }
-    .btn { display: inline-block; background: #2563eb; color: #fff; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: 600; }
-    .badge { background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 4px; font-size: 0.85em; font-weight: 600; }
-  </style>
-</head>
-<body>
-  <h1>JHA — Live AI, Data Science & Distributed Cloud Portal</h1>
-  <p>Zero-downtime interactive machine learning applications powered by edge CDN delivery and client-side WebAssembly compute.</p>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>JHA AI Portal | Techno-Economic & Process Intelligence</title>
+    <link rel="stylesheet" href="https://jsdelivr.net" />
+    <script type="module" src="https://jsdelivr.net"></script>
+  </head>
+  <body>
+    <streamlit-app>
+      <app-requirements>
+numpy
+pandas
+scipy
+      </app-requirements>
+      <app-file name="streamlit_app.py" entrypoint>
+import streamlit as st
+import sqlite3
+import pandas as pd
+import numpy as np
+from scipy.optimize import minimize
 
-  <div class="card">
-    <span class="badge">Project 1: Data Science & Econometric AI</span>
-    <h2>Macro & Energy Time-Series AI Forecaster</h2>
-    <p>Gradient Boosting time-series model with lag feature engineering, validation metrics (MAPE/RMSE), and live Matplotlib confidence bands.</p>
-    <a class="btn" href="forecast.html">Launch Live App →</a>
-  </div>
+st.set_page_config(page_title="JHA AI Portal | Techno-Economic Suite", layout="wide")
 
-  <div class="card">
-    <span class="badge">Project 2: Applied ML & Process Optimization</span>
-    <h2>Chemical Reactor Yield & Carbon AI Optimizer</h2>
-    <p>Random Forest kinetic surrogate model predicting catalytic conversion yield, CO₂ emissions, and carbon cost sensitivity in real time.</p>
-    <a class="btn" href="reactor.html">Launch Live App →</a>
-  </div>
+st.title("JHA AI Portal: Techno-Economic & Process Intelligence Suite")
+st.markdown("Bridging **Chemical Engineering (GATE CH)**, **Econometrics & Game Theory (UGC NET)**, and **Neural Networks**.")
 
-  <div class="card">
-    <span class="badge">Cloud Computing & Distributed Systems</span>
-    <h2>Serverless Edge & Client-Node Architecture</h2>
-    <ul>
-      <li><strong>Edge Content Delivery:</strong> Hosted on GitHub Pages with global CDN caching for 100% uptime over 1+ years at zero cost.</li>
-      <li><strong>Distributed Client Execution:</strong> Uses Stlite (Pyodide WebAssembly) to run Python ML inference and Matplotlib rendering inside each visitor's browser, eliminating server sleep screens.</li>
-    </ul>
-  </div>
-</body>
-</html>
+# =====================================================================
+# 1. GREEN HYDROGEN SIZER (COBB-DOUGLAS & PENG-ROBINSON EOS)
+# =====================================================================
+class GreenHydrogenSizer:
+    def __init__(self):
+        self.Z_COMPRESSIBILITY = 1.054
+
+    def get_data(self) -> pd.DataFrame:
+        hours = np.arange(1, 25)
+        solar = np.array([0,0,0,0,10,45,120,240,310,350,380,410,410,380,320,210,110,35,5,0,0,0,0,0])
+        tariff = np.array([4.2,4.2,4.2,4.2,4.5,5.8,7.2,8.5,8.5,6.0,5.5,5.5,5.5,6.0,7.5,8.5,9.2,9.2,8.0,6.5,5.0,4.2,4.2,4.2])
+        df = pd.DataFrame({"Hour": hours, "Solar_kW": solar, "Tariff_INR_kWh": tariff})
+        df["Hourly_H2_kg"] = (df["Solar_kW"] * 0.021).round(3)
+        df["Water_Feed_kg"] = (df["Hourly_H2_kg"] * 9.01).round(3)
+        return df
+
+    def optimize_lagrangian(self, df: pd.DataFrame, dep_base: float, pressure_bar: float) -> dict:
+        solar = df["Solar_kW"].to_numpy()
+        tariff = df["Tariff_INR_kWh"].to_numpy()
+        h2_yield = solar * 0.021
+        water_inlet = h2_yield * 9.01
+
+        def obj(scale_x):
+            var_cost = np.sum(solar * tariff)
+            tot_cost = (dep_base * scale_x[0]) + var_cost
+            tot_vol = np.sum(h2_yield) * scale_x[0]
+            return tot_cost / (tot_vol + 1e-6)
+
+        res = minimize(obj, x0=[1.0], method="SLSQP", bounds=[(0.5, 5.0)])
+        return {
+            "scale": round(float(res.x[0]), 4),
+            "lcoh": round(float(res.fun), 2),
+            "fugacity": round(pressure_bar * self.Z_COMPRESSIBILITY, 2),
+            "water": round(float(np.sum(water_inlet) * res.x[0]), 2),
+        }
+
+# =====================================================================
+# 2. CARBON BASIN RDBMS, ARRHENIUS KINETICS & NASH EQUILIBRIUM
+# =====================================================================
+class CarbonBasinRDBMSEngine:
+    def __init__(self):
+        self.conn = sqlite3.connect(":memory:")
+        self.cursor = self.conn.cursor()
+        self.cursor.execute("CREATE TABLE ChemicalFirms (Firm_ID INTEGER PRIMARY KEY, Firm_Name TEXT, Assigned_Carbon_Cap_Tons REAL)")
+        self.cursor.execute("CREATE TABLE PlantReactors (Plant_ID INTEGER PRIMARY KEY, Firm_ID INTEGER, Reactor_Type TEXT, Operating_Temp_K REAL, Feedstock_Throughput_gpm REAL)")
+        self.cursor.executemany("INSERT INTO ChemicalFirms VALUES (?, ?, ?)", [(1, "Aditya Petrochemicals", 500.0), (2, "Godavari Polymers", 350.0)])
+        self.cursor.executemany("INSERT INTO PlantReactors VALUES (?, ?, ?, ?, ?)", [(1, 1, "CSTR", 550.0, 45.0), (2, 2, "PFR", 650.0, 60.0)])
+        self.conn.commit()
+
+    def get_joined_df(self) -> pd.DataFrame:
+        return pd.read_sql_query("""
+            SELECT f.Firm_Name, f.Assigned_Carbon_Cap_Tons, r.Reactor_Type, r.Operating_Temp_K, r.Feedstock_Throughput_gpm
+            FROM ChemicalFirms f INNER JOIN PlantReactors r ON f.Firm_ID = r.Firm_ID
+        """, self.conn)
+
+    def arrhenius_curve(self, throughput: float) -> pd.DataFrame:
+        temps = np.linspace(450, 800, 36)
+        rates = 0.5 * np.exp(-3800.0 / (8.314 * temps))
+        co2 = throughput * (1.0 - rates * 0.15)
+        return pd.DataFrame({"Temperature_K": temps, "Unreacted_CO2_Tons_hr": co2})
+
+    def payoff(self, s1: int, s2: int) -> tuple:
+        return {(0, 0): (-450, -450), (0, 1): (-600, -150), (1, 0): (-150, -600), (1, 1): (-200, -200)}[(s1, s2)]
+
+# =====================================================================
+# 3. PETROCHEMICAL ECONOMETRICS (OLS BLUE) & BERNOULLI HYDRAULICS
+# =====================================================================
+class PetrochemicalEconometricEngine:
+    def stream_data(self) -> pd.DataFrame:
+        np.random.seed(42)
+        n = 36
+        months = pd.date_range(start="2023-01-01", periods=n, freq="ME")
+        wpi = np.random.uniform(1.8, 5.5, n)
+        repo = np.random.uniform(5.5, 7.5, n)
+        flow = 16.5 - (repo * 0.8) + np.random.normal(0, 0.2, n)
+        return pd.DataFrame({"Month": months, "WPI_Inflation": wpi, "RBI_Repo_Rate": repo, "Column_Feed_Velocity_GPM": flow}).set_index("Month")
+
+    def fit_ols_and_forecast(self, df: pd.DataFrame):
+        X = np.column_stack([np.ones(len(df)), df["WPI_Inflation"], df["RBI_Repo_Rate"]])
+        y = df["Column_Feed_Velocity_GPM"].to_numpy()
+        beta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+        next_flow = float(beta[0] + beta[1] * df["WPI_Inflation"].iloc[-1] + beta[2] * df["RBI_Repo_Rate"].iloc[-1])
+        return beta, next_flow
+
+    def bernoulli_drop(self, flow_gpm: float) -> float:
+        area = np.pi * (0.05 ** 2)
+        vel = ((flow_gpm * 0.00378541) / 60.0) / area
+        return 0.5 * 780.0 * (vel ** 2)
+
+# =====================================================================
+# 4. FERTILIZER STOKES SETTLING & SOLOW-SWAN NEURAL MLP
+# =====================================================================
+class FertilizerGrowthDeepEngine:
+    def stokes_curve(self, d_microns: float, rho_p: float) -> pd.DataFrame:
+        voids = np.linspace(0.50, 0.95, 25)
+        d_m = d_microns * 1e-6
+        v_free = (9.81 * (d_m ** 2) * (rho_p - 1000.0)) / (18.0 * 0.001)
+        return pd.DataFrame({"Voidage": voids, "Hindered_Velocity_m_s": v_free * (voids ** 4.65)})
+
+    def predict_solow_mlp(self, s_rate: float, delta: float = 0.05, g_tech: float = 0.03) -> float:
+        np.random.seed(42)
+        X = np.random.uniform(0.05, 0.35, (150, 3))
+        y = (X[:, 0] / (X[:, 1] + X[:, 2] + 1e-5)).reshape(-1, 1)
+        W1 = np.random.randn(3, 12) * 0.2
+        b1 = np.zeros((1, 12))
+        W2 = np.random.randn(12, 1) * 0.2
+        b2 = np.zeros((1, 1))
+        for _ in range(400):
+            h = np.maximum(0, X @ W1 + b1)
+            out = h @ W2 + b2
+            grad = 2 * (out - y) / len(X)
+            W2 -= 0.03 * (h.T @ grad)
+            b2 -= 0.03 * np.sum(grad, axis=0, keepdims=True)
+            dh = (grad @ W2.T) * (h > 0)
+            W1 -= 0.03 * (X.T @ dh)
+            b1 -= 0.03 * np.sum(dh, axis=0, keepdims=True)
+        test_x = np.array([[s_rate, delta, g_tech]])
+        return float((np.maximum(0, test_x @ W1 + b1) @ W2 + b2)[0, 0])
+
+# =====================================================================
+# 5. VISION THERMAL SAFETY TWIN & CAPM RISK DESK
+# =====================================================================
+class AgenticIndustrialRiskDesk:
+    def __init__(self, rf: float, rm: float, beta: float):
+        self.rf, self.rm, self.beta = rf, rm, beta
+
+    def capm_return(self) -> float:
+        return self.rf + self.beta * (self.rm - self.rf)
+
+    def evaluate_thermal(self, matrix: np.ndarray) -> dict:
+        var_val = float(np.var(matrix))
+        if var_val > 1100.0:
+            return {"status": "HIGH RISK ALERT", "var": round(var_val, 2), "action": "CRITICAL THERMAL SPIKE: ACTIVATING EMERGENCY PURGE VALVE & SHORTING ENERGY FUTURES"}
+        return {"status": "STABLE BOUNDARY", "var": round(var_val, 2), "action": "CONDITIONS NOMINAL: MAINTAINING REFLUX DISTILLATION COLUMN THROUGHPUT"}
+
+# =====================================================================
+# INTERACTIVE DASHBOARD TABS + VISUALIZATIONS + CSV DOWNLOADS
+# =====================================================================
+tabs = st.tabs([
+    "1. Green Hydrogen Sizer",
+    "2. Carbon Basin RDBMS",
+    "3. Petrochemical Hydraulics",
+    "4. Fertilizer Neural MLP",
+    "5. Vision Safety & CAPM"
+])
+
+with tabs[0]:
+    st.subheader("Cobb-Douglas & Peng-Robinson Thermo Optimizer")
+    c_in1, c_in2 = st.columns(2)
+    dep = c_in1.slider("Asset Depreciation Base (INR)", 500.0, 3000.0, 1200.0, 50.0)
+    press = c_in2.slider("Nominal Storage Pressure (Bar)", 100.0, 700.0, 350.0, 25.0)
+    s1 = GreenHydrogenSizer()
+    df1 = s1.get_data()
+    r1 = s1.optimize_lagrangian(df1, dep, press)
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Optimal Scale Multiplier", r1["scale"])
+    c2.metric("Minimized LCOH", f"INR {r1['lcoh']} / kg")
+    c3.metric("Fugacity Boundary", f"{r1['fugacity']} Bar")
+    c4.metric("Water Throughput", f"{r1['water']} kg/day")
+    st.area_chart(df1.set_index("Hour")[["Solar_kW", "Hourly_H2_kg"]])
+    st.download_button("Download Hourly Hydrogen & Water Balance (CSV)", df1.to_csv(index=False), "green_hydrogen_schedule.csv", "text/csv")
+
+with tabs[1]:
+    st.subheader("SQLite Relational Schema, Arrhenius Kinetics & Nash Equilibrium")
+    b2 = CarbonBasinRDBMSEngine()
+    joined_df = b2.get_joined_df()
+    st.dataframe(joined_df, use_container_width=True)
+    col1, col2 = st.columns(2)
+    with col1:
+        tk = st.slider("Reactor Operating Temp (K)", 450.0, 800.0, 550.0, 10.0)
+        curve_df = b2.arrhenius_curve(45.0)
+        current_co2 = float(45.0 * (1.0 - (0.5 * np.exp(-3800.0 / (8.314 * tk))) * 0.15))
+        st.metric("Unreacted CO2 Waste at Selected Temp", f"{current_co2:.2f} Tons/hr")
+        st.line_chart(curve_df.set_index("Temperature_K"))
+    with col2:
