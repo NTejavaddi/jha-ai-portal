@@ -3,202 +3,236 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project 01: Green Hydrogen Process &amp; Cost Simulation | JHA AI Portal</title>
+  <title>Project 01: Green Hydrogen Process &amp; Cost Simulation</title>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #eef6ff; color: #0f172a; line-height: 1.6; }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --text: #0f172a;
+      --muted: #475569;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --md-border: #0284c7;
+      --prompt-in: #0284c7;
+      --prompt-out: #059669;
+    }
+    body.jupyter-theme {
+      --bg: #f7f7f7;
+      --surface: #ffffff;
+      --border: #cfcfcf;
+      --accent: #f37626;
+      --accent-soft: #fff3eb;
+      --text: #222222;
+      --muted: #555555;
+      --code-bg: #f5f5f5;
+      --code-text: #111111;
+      --md-border: #42a5f5;
+      --prompt-in: #303f9f;
+      --prompt-out: #d84315;
+    }
 
-    .colab-bar {
-      background: #ffffff;
-      border-bottom: 1px solid #cbd5e1;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s ease;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       padding: 0.75rem 1.5rem;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-    .brand { display: flex; align-items: center; gap: 0.75rem; }
-    .co-badge { background: #f9ab00; color: #fff; font-weight: 800; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.9rem; }
-    .nb-name { font-weight: 700; color: #0c4a6e; font-size: 1.05rem; }
-    .nav-btns { display: flex; gap: 0.65rem; }
-    .btn-portal { text-decoration: none; color: #0284c7; background: #f0f9ff; border: 1px solid #bae6fd; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.88rem; }
-    .btn-colab { text-decoration: none; color: #fff; background: #0284c7; padding: 0.45rem 0.95rem; border-radius: 6px; font-weight: 600; font-size: 0.88rem; }
+    .brand { display: flex; align-items: center; gap: 0.65rem; }
+    .badge-icon {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .nb-title { font-weight: 700; font-size: 1.02rem; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .btn-nav {
+      text-decoration: none;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .style-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .style-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
 
-    .container { max-width: 1020px; margin: 1.75rem auto; padding: 0 1.25rem 3.5rem; }
+    .notebook { max-width: 1020px; margin: 1.75rem auto; padding: 0 1.25rem 3.5rem; }
 
     .md-cell {
-      background: #ffffff;
-      border: 1px solid #dbeafe;
-      border-left: 5px solid #0284c7;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--md-border);
       border-radius: 8px;
-      padding: 1.35rem 1.6rem;
+      padding: 1.25rem 1.5rem;
       margin-bottom: 1.25rem;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.05);
     }
-    .cell-tag {
+    .cell-label {
       display: inline-block;
       font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #0369a1;
-      background: #e0f2fe;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
       padding: 0.15rem 0.55rem;
       border-radius: 4px;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
     }
-    .md-cell h2 { margin: 0.25rem 0 0.6rem; color: #0c4a6e; font-size: 1.3rem; }
-    .md-cell p { margin: 0.4rem 0; color: #334155; font-size: 0.96rem; }
-    .math-strip {
+    .md-cell h2 { margin: 0.2rem 0 0.5rem; font-size: 1.28rem; }
+    .md-cell p { margin: 0.35rem 0; color: var(--muted); font-size: 0.95rem; }
+    .notes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 0.75rem;
       margin-top: 0.85rem;
     }
-    .math-item {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+    .note-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 6px;
       padding: 0.65rem 0.9rem;
       font-family: 'Consolas', monospace;
-      font-size: 0.86rem;
-      color: #0f172a;
+      font-size: 0.85rem;
     }
 
     .code-cell {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 1.5rem;
       overflow: hidden;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
     }
-    .code-toolbar {
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-      padding: 0.55rem 1rem;
+    .code-bar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .in-prompt { font-family: monospace; font-weight: 700; color: #0284c7; font-size: 0.92rem; }
+    .in-tag { font-family: monospace; font-weight: 700; color: var(--prompt-in); font-size: 0.92rem; }
     .run-btn {
-      background: #0284c7;
+      background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 5px;
       padding: 0.35rem 0.9rem;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
-    .run-btn:hover { background: #0369a1; }
     pre {
       margin: 0;
       padding: 1rem 1.25rem;
-      background: #0f172a;
-      color: #e2e8f0;
+      background: var(--code-bg);
+      color: var(--code-text);
       font-family: 'Consolas', 'Courier New', monospace;
       font-size: 0.85rem;
       line-height: 1.55;
       overflow-x: auto;
     }
-    .out-block {
-      padding: 1.25rem;
-      background: #ffffff;
-      border-top: 1px dashed #cbd5e1;
-    }
-    .out-prompt {
-      font-family: monospace;
-      font-weight: 700;
-      color: #059669;
-      font-size: 0.85rem;
-      display: block;
-      margin-bottom: 0.75rem;
-    }
+    .out-area { padding: 1.25rem; border-top: 1px dashed var(--border); }
+    .out-tag { font-family: monospace; font-weight: 700; color: var(--prompt-out); font-size: 0.86rem; display: block; margin-bottom: 0.75rem; }
     .stdout {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 6px;
       padding: 0.85rem 1rem;
       font-family: monospace;
       font-size: 0.86rem;
       white-space: pre-line;
-      color: #1e293b;
     }
 
-    .control-panel {
+    .controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 1.25rem;
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      padding: 1rem 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.15rem;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 1rem;
       border-radius: 8px;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
     }
-    .control-panel label { font-weight: 600; font-size: 0.9rem; color: #0c4a6e; display: block; margin-bottom: 0.35rem; }
-    input[type=range] { width: 100%; accent-color: #0284c7; }
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1.25rem;
-    }
-    .kpi {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 0.85rem;
-      text-align: center;
-    }
-    .kpi span { display: block; font-size: 0.74rem; font-weight: 700; color: #64748b; }
-    .kpi strong { display: block; font-size: 1.25rem; color: #0284c7; margin-top: 0.2rem; }
-    canvas {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #ffffff;
-      display: block;
-      margin-top: 0.75rem;
-    }
+    .controls label { font-weight: 600; font-size: 0.88rem; display: block; margin-bottom: 0.3rem; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1.15rem; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; text-align: center; }
+    .kpi span { display: block; font-size: 0.73rem; font-weight: 700; color: var(--muted); }
+    .kpi strong { display: block; font-size: 1.22rem; color: var(--accent); margin-top: 0.2rem; }
+    canvas { width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #ffffff; display: block; }
   </style>
 </head>
 <body>
 
-  <header class="colab-bar">
+  <header class="topbar">
     <div class="brand">
-      <span class="co-badge">CO</span>
-      <span class="nb-name">01_Green_Hydrogen_Process_and_LCOH_Twin.ipynb</span>
+      <span class="badge-icon" id="modeBadge">CO</span>
+      <span class="nb-title">01_Green_Hydrogen_Process_and_Cost_Engine.ipynb</span>
     </div>
-    <div class="nav-btns">
-      <a class="btn-portal" href="index.html">← All 5 Projects</a>
-      <a class="btn-colab" href="https://google.com" target="_blank">Open in Colab ↗</a>
+    <div class="toolbar-actions">
+      <a class="btn-nav" href="index.html">← All 5 Projects</a>
+      <button class="style-btn active" id="btnColab" onclick="setStyle('colab')">Colab Style</button>
+      <button class="style-btn" id="btnJupyter" onclick="setStyle('jupyter')">Jupyter Style</button>
     </div>
   </header>
 
-  <main class="container">
+  <main class="notebook">
 
     <!-- MARKDOWN CELL 1 -->
     <section class="md-cell">
-      <span class="cell-tag">Markdown Cell 1 • Process &amp; Economic Architecture</span>
+      <span class="cell-label">Markdown Notes • Cell 1: Process &amp; Economic Formulation</span>
       <h2>Green Hydrogen Electrolyzer Sizing &amp; Constrained Cost Optimization</h2>
-      <p>This module unifies <strong>Chemical Process Thermodynamics (Material Balances &amp; Peng-Robinson Equation of State)</strong> with <strong>Microeconomic Production Cost Minimization (SLSQP Lagrangian)</strong>.</p>
-      <div class="math-strip">
-        <div class="math-item"><strong>1. Electrolytic Mass Balance:</strong><br>1 kWh Solar → 0.021 kg H₂<br>1 kg H₂ requires 9.01 kg H₂O</div>
-        <div class="math-item"><strong>2. Peng-Robinson Real Gas EOS:</strong><br>Fugacity f = P × Z<br>Compressibility Z = 1.054</div>
-        <div class="math-item"><strong>3. Constrained Cost Objective:</strong><br>Min LCOH = (CapEx·x + OpEx) / (Yield·x)<br>Bounds: 0.5 ≤ x ≤ 5.0</div>
+      <p>This notebook cell unifies <strong>Chemical Process Thermodynamics (Material Balances &amp; Peng-Robinson Equation of State)</strong> with <strong>Microeconomic Production Cost Minimization (SLSQP Lagrangian)</strong>.</p>
+      <div class="notes-grid">
+        <div class="note-box"><strong>1. Electrolytic Mass Balance:</strong><br>1 kWh Solar → 0.021 kg H₂<br>1 kg H₂ requires 9.01 kg H₂O</div>
+        <div class="note-box"><strong>2. Peng-Robinson Real Gas EOS:</strong><br>Fugacity f = P × Z<br>Compressibility Z = 1.054</div>
+        <div class="note-box"><strong>3. Constrained Cost Objective:</strong><br>Min LCOH = (CapEx·x + OpEx) / (Yield·x)<br>Bounds: 0.5 ≤ x ≤ 5.0</div>
       </div>
     </section>
 
-    <!-- CODE CELL 1: PROCESS FLOW DIAGRAM SIMULATION -->
+    <!-- CODE CELL 1 -->
     <section class="code-cell">
-      <div class="code-toolbar">
-        <span class="in-prompt">In: # Interactive Process Flow Diagram (PFD) &amp; Stream Material Balance</span>
-        <button class="run-btn" onclick="updateAll()">▶ Simulate Process Streams</button>
+      <div class="code-bar">
+        <span class="in-tag">In: # Process Flow Diagram (PFD) &amp; Stream Material Balance Engine</span>
+        <button class="run-btn" onclick="updateAll()">▶ Run Cell [1]</button>
       </div>
       <pre>class GreenHydrogenSizer(BaseEnergySystem):
     def __init__(self):
@@ -208,10 +242,10 @@
         water_inlet_kg = self.daily_h2_kg * 9.01 * scale_multiplier
         fugacity_bar   = storage_pressure_bar * self.Z_COMPRESSIBILITY
         return {"H2O_In": water_inlet_kg, "H2_Out": self.daily_h2_kg * scale_multiplier, "Fugacity": fugacity_bar}</pre>
-      <div class="out-block">
-        <span class="out-prompt">Out: Live Process Flow Diagram (Move Sliders to Update Stream Flows)</span>
+      <div class="out-area">
+        <span class="out-tag">Out[1]: Interactive Process Flow Diagram (Move Sliders to Simulate Streams)</span>
 
-        <div class="control-panel">
+        <div class="controls">
           <div>
             <label>Plant Scale Multiplier (x): <span id="scaleVal">1.50</span>x</label>
             <input type="range" id="scaleSlider" min="0.50" max="5.00" step="0.10" value="1.50" oninput="updateAll()">
@@ -226,27 +260,16 @@
           </div>
         </div>
 
-        <canvas id="pfdCanvas" width="940" height="250"></canvas>
+        <canvas id="pfdCanvas" width="940" height="255"></canvas>
       </div>
     </section>
 
     <!-- MARKDOWN CELL 2 -->
     <section class="md-cell">
-      <span class="cell-tag">Markdown Cell 2 • Lagrangian Optimization &amp; Hourly Telemetry</span>
-      <h2>24-Hour Solar Irradiance, Electrolytic Yield &amp; Grid Tariff Dynamics</h2>
-      <p>Cell <code>[2]</code> evaluates the Levelized Cost of Hydrogen (LCOH) across the 24-hour solar profile and plots hourly solar power input (kW), scaled hydrogen yield (kg/hr), and time-of-day grid electricity tariffs (INR/kWh).</p>
+      <span class="cell-label">Markdown Notes • Cell 2: Hourly Solar Dispatch &amp; LCOH Curve</span>
+      <h2>24-Hour Solar Irradiance, Electrolytic Yield &amp; Grid Tariff Simulation</h2>
+      <p>Cell <code>[2]</code> computes the Levelized Cost of Hydrogen (LCOH) across a 24-hour operating cycle and plots hourly solar generation (kW), scaled hydrogen production (kg/hr), and time-of-day grid electricity tariffs (INR/kWh).</p>
     </section>
 
-    <!-- CODE CELL 2: KPI METRICS + 24-HOUR SIMULATION GRAPH -->
-    <section class="code-cell">
-      <div class="code-toolbar">
-        <span class="in-prompt">In: # Execute Lagrangian Cost Reconciler &amp; 24-Hour Time-Series Plot</span>
-        <button class="run-btn" onclick="updateAll()">▶ Run Cell</button>
-      </div>
-      <pre>lcoh_inr_per_kg = (asset_depreciation_base * scale_x + np.sum(solar_kw * grid_tariff)) / total_h2_kg
-plot_hourly_electrolyzer_telemetry(hours, solar_kw, h2_hourly_yield, grid_tariff)</pre>
-      <div class="out-block">
-        <span class="out-prompt">Out: Reconciled Techno-Economic KPIs &amp; Hourly Simulation Graph</span>
+    <!-- CODE CELL 2 -->
 
-        <div class="kpi-row">
-          <div class="kpi"><span>DAILY H₂ PRODUCTION</span><strong id="kpiH2">109.46 kg/day</strong></div>
