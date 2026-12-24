@@ -25,6 +25,7 @@
     .kpi strong { display: block; font-size: 1.15rem; color: var(--accent); }
     .ok { background: #dcfce7; color: #166534; padding: 0.75rem; border-radius: 6px; margin-top: 0.75rem; font-weight: 600; }
     .err { background: #fee2e2; color: #991b1b; padding: 0.75rem; border-radius: 6px; margin-top: 0.75rem; font-weight: 600; }
+    canvas { width: 100%; border: 1px solid var(--border); border-radius: 6px; background: #fff; margin-top: 0.9rem; }
     select, input[type=range] { width: 100%; padding: 0.35rem; margin-bottom: 0.5rem; }
   </style>
 </head>
@@ -44,21 +45,22 @@
     </div>
 
     <div class="cell">
-      <div class="cell-top"><span>In: Thermal Pixel Variance &amp; CAPM Policy Engine</span><button class="btn" onclick="sim()">▶ Run Cell</button></div>
+      <div class="cell-top"><span>In: Thermal Pixel Variance &amp; CAPM Policy Engine</span><button class="btn" onclick="sim(true)">▶ Run Cell</button></div>
       <pre>expected_return = rf + beta * (rm - rf)
 if np.var(thermal_matrix) > 1100.0:
     trigger = "CRITICAL THERMAL SPIKE: PURGE VALVE & SHORT ENERGY FUTURES"</pre>
       <div class="out">
-        <span class="out-lbl">Out: Risk Telemetry &amp; Automated Agentic Action</span>
+        <span class="out-lbl" id="statusLbl">Out: Thermal Camera Heatmap &amp; Automated Agentic Action</span>
         <label>Asset Beta (β): <b id="bLbl">1.45</b></label>
-        <input type="range" id="bIn" min="0.50" max="2.50" step="0.05" value="1.45" oninput="sim()">
+        <input type="range" id="bIn" min="0.50" max="2.50" step="0.05" value="1.45" oninput="sim(false)">
         <label>Thermal Camera Telemetry Feed:</label>
-        <select id="mIn" onchange="sim()"><option value="nom">Nominal Run (Variance = 18.75)</option><option value="spk">Critical Thermal Spike (Variance = 1302.40)</option></select>
+        <select id="mIn" onchange="sim(false)"><option value="nom">Nominal Run (Variance = 18.75)</option><option value="spk">Critical Thermal Spike (Variance = 1302.40)</option></select>
         <div class="kpis">
           <div class="kpi"><span>CAPM Expected Return</span><strong id="cOut">15.20%</strong></div>
           <div class="kpi"><span>Pixel Matrix Variance</span><strong id="vOut">18.75</strong></div>
         </div>
         <div id="msg" class="ok">STABLE BOUNDARY: Maintaining reflux distillation column throughput.</div>
+        <canvas id="sCanvas" width="900" height="235"></canvas>
       </div>
     </div>
   </div>
@@ -68,13 +70,19 @@ if np.var(thermal_matrix) > 1100.0:
       document.getElementById('cBtn').className = t === 'colab' ? 'btn' : 'btn alt';
       document.getElementById('jBtn').className = t === 'jupyter' ? 'btn' : 'btn alt';
     }
-    function sim() {
+    function sim(clicked) {
+      if (clicked) {
+        document.getElementById('statusLbl').innerText = "✓ Cell Executed at " + new Date().toLocaleTimeString() + " — Vision Sensor Frame Resampled";
+      }
       const b = parseFloat(document.getElementById('bIn').value);
       const m = document.getElementById('mIn').value;
       document.getElementById('bLbl').innerText = b.toFixed(2);
-      document.getElementById('cOut').innerText = ((0.065 + b * 0.06) * 100).toFixed(2) + "%";
+      const capm = ((0.065 + b * 0.06) * 100).toFixed(2);
+      document.getElementById('cOut').innerText = capm + "%";
       const box = document.getElementById('msg');
-      if (m === 'spk') {
+      const isSpike = m === 'spk';
+
+      if (isSpike) {
         document.getElementById('vOut').innerText = "1302.40";
         box.className = "err";
         box.innerText = "HIGH RISK ALERT: Critical thermal spike — Activating emergency purge valve & shorting energy futures!";
@@ -83,8 +91,38 @@ if np.var(thermal_matrix) > 1100.0:
         box.className = "ok";
         box.innerText = "STABLE BOUNDARY: Conditions nominal — Maintaining reflux distillation column throughput.";
       }
+
+      const ctx = document.getElementById('sCanvas').getContext('2d');
+      ctx.clearRect(0, 0, 900, 235);
+
+      // Left: 10x10 Thermal Camera Grid
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("10x10 THERMAL SENSOR MATRIX", 145, 22);
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          const val = Math.random();
+          if (isSpike && val > 0.45) {
+            ctx.fillStyle = val > 0.75 ? "#dc2626" : "#f97316";
+          } else {
+            ctx.fillStyle = val > 0.5 ? "#38bdf8" : "#0284c7";
+          }
+          ctx.fillRect(45 + c * 20, 32 + r * 18, 18, 16);
+        }
+      }
+
+      // Right: Policy & Hedging Flowchart
+      ctx.fillStyle = isSpike ? "#fee2e2" : "#dcfce7";
+      ctx.strokeStyle = isSpike ? "#dc2626" : "#059669";
+      ctx.lineWidth = 2;
+      ctx.fillRect(310, 35, 550, 170); ctx.strokeRect(310, 35, 550, 170);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif";
+      ctx.fillText("PYTORCH POLICY NETWORK & CAPM DESK", 585, 68);
+      ctx.font = "12px monospace";
+      ctx.fillText("Variance Threshold: 1100.0  |  Measured: " + (isSpike ? "1302.40 (BREACH)" : "18.75 (SAFE)"), 585, 102);
+      ctx.fillText("CAPM Target Return: " + capm + "%  |  Softmax Action: " + (isSpike ? "[0.04, 0.96] INTERVENE" : "[0.95, 0.05] MAINTAIN"), 585, 134);
+      ctx.fillText(isSpike ? ">> PURGE VALVE OPEN + SHORT ENERGY FUTURES <<" : ">> NORMAL REFLUX OPERATION <<", 585, 168);
     }
-    sim();
+    sim(false);
   </script>
 </body>
 </html>
